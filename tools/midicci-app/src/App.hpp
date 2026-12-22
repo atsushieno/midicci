@@ -73,7 +73,11 @@ private:
     ImGuiStyle base_style_{};
     std::vector<float> base_font_scales_;
     bool font_scales_captured_ = false;
+#ifdef __ANDROID__
+    float ui_scale_ = 2.0f;
+#else
     float ui_scale_ = 1.0f;
+#endif
     bool ui_scale_dirty_ = false;
     ThemeMode theme_mode_ = ThemeMode::Dark;
     ImVec2 base_window_size_ = ImVec2(720.0f, 720.0f);

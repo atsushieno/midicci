@@ -78,13 +78,19 @@ void MidiKeyboard::render() {
     const ImFont* font = ImGui::GetFont();
     const float ui_scale = font ? std::max(font->Scale, 0.1f) : 1.0f;
 
-    const float scaled_key_width = key_width_ * ui_scale;
+    const int white_key_count = num_octaves_ * 7;
+    float width_scale = ui_scale;
+#ifdef __ANDROID__
+    const float available_width = std::max(1.0f, ImGui::GetContentRegionAvail().x);
+    width_scale = std::min(ui_scale, available_width / ((white_key_count + 2) * key_width_));
+#endif
+    const float scaled_key_width = key_width_ * width_scale;
     const float scaled_white_height = white_key_height_ * ui_scale;
     const float scaled_black_height = black_key_height_ * ui_scale;
 
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
     ImVec2 canvas_pos = ImGui::GetCursorScreenPos();
-    float keyboard_width = (num_octaves_ * 7) * scaled_key_width;
+    float keyboard_width = white_key_count * scaled_key_width;
     float side_button_width = scaled_key_width;
     float total_width = keyboard_width + (side_button_width * 2.0f);
     ImVec2 canvas_size = ImVec2(total_width, scaled_white_height);
@@ -118,7 +124,7 @@ void MidiKeyboard::render() {
 
     if (is_hovered && relative_x >= 0.0f && relative_x < keyboard_width &&
         relative_y >= 0.0f && relative_y < scaled_white_height) {
-        int hovered_note = get_note_from_position(relative_x / ui_scale, relative_y / ui_scale);
+        int hovered_note = get_note_from_position(relative_x / width_scale, relative_y / ui_scale);
 
         if (mouse_down && hovered_note != -1) {
             if (mouse_down_key_ != hovered_note) {
@@ -155,8 +161,8 @@ void MidiKeyboard::render() {
                       right_hovered);
 
     for (const auto& key : keys_) {
-        ImVec2 key_pos = ImVec2(keyboard_start_x + key.x * ui_scale, canvas_pos.y);
-        ImVec2 key_size = ImVec2(key.width * ui_scale, key.is_black ? scaled_black_height : scaled_white_height);
+        ImVec2 key_pos = ImVec2(keyboard_start_x + key.x * width_scale, canvas_pos.y);
+        ImVec2 key_size = ImVec2(key.width * width_scale, key.is_black ? scaled_black_height : scaled_white_height);
 
         bool is_pressed = pressed_keys_[key.note] || external_pressed_keys_[key.note];
         bool is_highlighted = (highlighted_key_ == key.note);
